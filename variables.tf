@@ -49,14 +49,6 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bastion_hosts : (
-        length(v.name) <= 80
-      )
-    ])
-    error_message = "[from validate.BastionHostName: invalid when len(value) > 80]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.bastion_hosts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -77,14 +69,6 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.bastion_hosts : (
-        v.ip_configuration == null || (length(v.ip_configuration.name) <= 80)
-      )
-    ])
-    error_message = "[from validate.BastionIPConfigName: invalid when len(value) > 80]"
   }
   validation {
     condition = alltrue([
@@ -110,6 +94,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
