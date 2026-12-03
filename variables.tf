@@ -49,6 +49,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bastion_hosts : (
+        (can(regex("^[A-Za-z0-9][a-zA-Z0-9_.-]+[a-zA-Z0-9_]$", v.name))) && (length(v.name) >= 1 && length(v.name) <= 80)
+      )
+    ])
+    error_message = "all of: the name must begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, underscores, periods, or hyphens; must be between 1 and 80 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bastion_hosts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -73,10 +81,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bastion_hosts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bastion_hosts : (
+        v.ip_configuration == null || ((can(regex("^[A-Za-z0-9][a-zA-Z0-9_.-]+[a-zA-Z0-9_]$", v.ip_configuration.name))) && (length(v.ip_configuration.name) >= 1 && length(v.ip_configuration.name) <= 80))
+      )
+    ])
+    error_message = "all of: the name must begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, underscores, periods, or hyphens; must be between 1 and 80 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bastion_hosts : (
         v.scale_units == null || (v.scale_units >= 2 && v.scale_units <= 50)
       )
     ])
     error_message = "must be between 2 and 50"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bastion_hosts : (
+        v.sku == null || (contains(["Basic", "Developer", "Premium", "Standard"], v.sku))
+      )
+    ])
+    error_message = "must be one of: Basic, Developer, Premium, Standard"
   }
   validation {
     condition = alltrue([
@@ -94,6 +126,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
