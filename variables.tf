@@ -22,6 +22,11 @@ Optional:
         - name (required)
         - public_ip_address_id (optional)
         - subnet_id (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -44,6 +49,12 @@ EOT
       name                 = string
       public_ip_address_id = optional(string)
       subnet_id            = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
